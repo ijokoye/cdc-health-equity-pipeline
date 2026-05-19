@@ -5,12 +5,14 @@ import FilterBar from "./components/FilterBar";
 import DataTable from "./components/DataTable";
 import ObesityBySVIChart from "./components/ObesityBySVIChart";
 import SVIScatterPlot from "./components/SVIScatterPlot";
+import MissingnessByQuartileChart from "./components/MissingnessByQuartileChart";
 
 function App() {
   const [data, setData] = useState([]);
   const [sviChartData, setSviChartData] = useState([]);
   const [filter, setFilter] = useState("");
   const [scatterData, setScatterData] = useState([]);
+  const [missingnessData, setMissingnessData] = useState([]);
 
   // Fetch raw county rows for the table
   useEffect(() => {
@@ -34,6 +36,15 @@ function App() {
       .then((response) => response.json())
       .then((result) => setScatterData(result))
       .catch((error) => console.error("Scatter Plot fetch error:", error));
+  }, []);
+
+  // Fetch CI width by SVI quartile — the primary data quality equity signal.
+  // Requires analytics.ci_width_by_svi_quartile (built by missingness_audit.sql).
+  useEffect(() => {
+    fetch("http://localhost:3000/ci-width-by-svi")
+      .then((response) => response.json())
+      .then((result) => setMissingnessData(result))
+      .catch((error) => console.error("CI width fetch error:", error));
   }, []);
 
   // Filter rows by state abbreviation (case-insensitive)
@@ -86,6 +97,9 @@ function App() {
 
       {/* Scatter plot — full width below so dots have space to spread out */}
       <SVIScatterPlot data={scatterData} />
+
+      {/* Missingness analysis — requires missingness_audit.sql tables to be built */}
+      <MissingnessByQuartileChart data={missingnessData} />
     </div>
   );
 }
